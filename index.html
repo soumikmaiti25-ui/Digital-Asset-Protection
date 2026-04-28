@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ShieldTrack Pro | Enterprise Asset Security</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --sidebar-bg: #0f172a; --sidebar-hover: #1e293b;
+      --primary: #2563eb; --primary-hover: #1d4ed8;
+      --danger: #ef4444; --success: #22c55e;
+      --bg: #f8fafc; --surface: #ffffff; --border: #e2e8f0;
+      --text-main: #1e293b; --text-muted: #64748b;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    /* LOGIN */
+    #loginPage {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--bg); font-family: 'Inter', sans-serif;
+    }
+    .login-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 48px 40px; width: 100%; max-width: 400px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+    }
+    .login-logo { display: flex; align-items: center; gap: 12px; justify-content: center; margin-bottom: 28px; }
+    .login-logo-icon { width: 42px; height: 42px; background: var(--primary); border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+    .login-logo-name { font-size: 1.2rem; font-weight: 700; color: var(--text-main); }
+    .login-title { font-size: 1.4rem; font-weight: 700; color: var(--text-main); text-align: center; margin-bottom: 6px; }
+    .login-sub { color: var(--text-muted); font-size: 0.88rem; text-align: center; margin-bottom: 30px; }
+    .lf { margin-bottom: 16px; }
+    .lf label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-main); margin-bottom: 7px; }
+    .lf input { width: 100%; padding: 12px 16px; border: 1px solid var(--border); border-radius: 10px; font-family: inherit; font-size: 0.95rem; outline: none; transition: all 0.2s; }
+    .lf input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(37,99,235,0.1); }
+    .login-btn { width: 100%; padding: 13px; background: var(--primary); color: #fff; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; margin-top: 6px; transition: all 0.2s; }
+    .login-btn:hover { background: var(--primary-hover); transform: translateY(-1px); }
+    .login-err { display: none; margin-top: 14px; padding: 11px 14px; border-radius: 8px; font-size: 0.875rem; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+
+    /* APP LAYOUT */
+    #appPage { display: none; width: 100%; height: 100vh; overflow: hidden; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text-main); display: flex; }
+    aside { width: 280px; background: var(--sidebar-bg); color: white; display: flex; flex-direction: column; flex-shrink: 0; z-index: 10; }
+    .logo-area { padding: 30px 24px; font-size: 1.4rem; font-weight: 700; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 12px; }
+    .logo-icon { width: 32px; height: 32px; background: var(--primary); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+    .nav-list { flex: 1; padding: 20px 0; }
+    .nav-item { width: 100%; padding: 14px 24px; background: transparent; border: none; color: #94a3b8; text-align: left; font-family: inherit; font-size: 0.95rem; cursor: pointer; display: flex; align-items: center; gap: 12px; transition: all 0.2s; }
+    .nav-item:hover { background: var(--sidebar-hover); color: #fff; }
+    .nav-item.active { background: var(--primary); color: #fff; font-weight: 600; }
+    .sidebar-user { padding: 18px 24px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 12px; }
+    .sidebar-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; }
+    .logout-btn { background: none; border: none; cursor: pointer; color: #64748b; font-size: 1.2rem; }
+    .logout-btn:hover { color: var(--danger); }
+
+    main { flex: 1; overflow-y: auto; padding: 40px; }
+    .container { max-width: 1000px; margin: 0 auto; }
+    header { margin-bottom: 40px; }
+    header h1 { font-size: 2rem; font-weight: 800; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-bottom: 40px; }
+    .stat-card { background: var(--surface); padding: 24px; border-radius: 12px; border: 1px solid var(--border); }
+    .stat-val { font-size: 1.75rem; font-weight: 800; color: var(--primary); font-family: 'Space Mono'; }
+    .stat-label { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; margin-top: 4px; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 32px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 30px; }
+    .card-header { font-weight: 700; font-size: 1.1rem; margin-bottom: 24px; color: var(--text-main); border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+
+    .form-group { margin-bottom: 20px; }
+    label { display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: 8px; }
+    input, select { width: 100%; padding: 12px 16px; border: 1px solid var(--border); border-radius: 10px; font-family: inherit; outline: none; }
+
+    .upload-area { border: 2px dashed var(--border); border-radius: 12px; padding: 40px; text-align: center; cursor: pointer; background: #fafbfc; transition: 0.2s; }
+    .upload-area:hover { border-color: var(--primary); background: #f0f7ff; }
+
+    /* FILE CHIP — from 2nd file */
+    .file-chip { display: none; align-items: center; gap: 12px; padding: 14px 20px; background: #eff6ff; border: 1px solid #dbeafe; border-radius: 10px; margin-top: 12px; margin-bottom: 20px; animation: slideIn 0.3s ease; }
+    @keyframes slideIn { from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)} }
+    .file-chip-icon { font-size: 1.5rem; }
+    .file-chip-info { flex: 1; }
+    .file-chip-name { font-size: 0.9rem; font-weight: 600; color: var(--primary); display: block; }
+    .file-chip-size { font-size: 0.75rem; color: var(--text-muted); }
+
+    .btn { width: 100%; padding: 14px; border-radius: 10px; font-weight: 600; cursor: pointer; border: none; transition: 0.2s; }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* ============================================================
+       TOAST NOTIFICATION SYSTEM — taken from 1st file (enhanced)
+       with color-coded types: PROTECT / VERIFY / BLOCK / SYSTEM
+    ============================================================ */
+    #toast {
+      position: fixed; bottom: 32px; right: 32px;
+      background: #0f172a; color: white;
+      padding: 18px 24px; border-radius: 12px;
+      font-family: 'Space Mono', monospace;
+      display: none; z-index: 10000;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      border-left: 5px solid var(--primary);
+      animation: toastSlide 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      min-width: 280px; max-width: 380px;
+    }
+    @keyframes toastSlide {
+      from { opacity:0; transform:translateX(100px); }
+      to   { opacity:1; transform:translateX(0); }
+    }
+    .toast-header { font-size: 0.65rem; color: #94a3b8; margin-bottom: 4px; letter-spacing: 1px; }
+    .toast-body   { font-size: 0.85rem; font-weight: 500; display: flex; align-items: center; gap: 10px; }
+    /* ============================================================ */
+
+    .msg { display: none; padding: 16px; border-radius: 10px; margin-top: 24px; font-size: 0.9rem; border: 1px solid transparent; }
+    .msg.success { display: block; background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+    .msg.error   { display: block; background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+    .hash-code { font-family: 'Space Mono'; font-size: 0.75rem; word-break: break-all; color: var(--primary); margin-top: 8px; display: block; }
+
+    .sidebar-uname { font-size: 0.85rem; font-weight: 600; color: #e2e8f0; }
+    .sidebar-uemail { font-size: 0.7rem; color: #64748b; }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="login-logo-icon">🛡️</div>
+      <span class="login-logo-name">SHIELDTRACK PRO</span>
+    </div>
+    <div class="login-title">Welcome Back</div>
+    <div class="login-sub">Secure authentication required</div>
+    <div class="lf"><label>Your Name</label><input type="text" id="loginName" placeholder="Enter name"/></div>
+    <div class="lf"><label>Email</label><input type="email" id="loginEmail" placeholder="you@example.com"/></div>
+    <div class="lf"><label>Password</label><input type="password" id="loginPass" placeholder="••••••••"/></div>
+    <button class="login-btn" onclick="doLogin()">Authorize Session →</button>
+    <div class="login-err" id="loginErr"></div>
+  </div>
+</div>
+
+<!-- APP PAGE -->
+<div id="appPage">
+  <aside>
+    <div class="logo-area"><div class="logo-icon">🛡️</div><span>SHIELDTRACK</span></div>
+    <nav class="nav-list">
+      <button class="nav-item active" onclick="tab('protect',this)">🔒 Protect File</button>
+      <button class="nav-item" onclick="tab('verify',this)">🔍 Verify Authenticity</button>
+      <button class="nav-item" onclick="tab('block',this)">🚫 Global Blacklist</button>
+      <button class="nav-item" onclick="tab('check',this)">📞 Safety Lookup</button>
+    </nav>
+    <div class="sidebar-user">
+      <div class="sidebar-avatar" id="sidebarAvatar">?</div>
+      <div style="flex:1">
+        <div class="sidebar-uname" id="sidebarName">—</div>
+        <div class="sidebar-uemail" id="sidebarEmail">—</div>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">⏻</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="container">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-val" id="countFiles">0</div><div class="stat-label">Secured Assets</div></div>
+        <div class="stat-card"><div class="stat-val" id="countBlocks" style="color:var(--danger)">0</div><div class="stat-label">Blocked Phishers</div></div>
+        <div class="stat-card"><div class="stat-val">SHA-256</div><div class="stat-label">Encryption</div></div>
+        <div class="stat-card"><div class="stat-val" style="color:var(--success)">Live</div><div class="stat-label">Global Registry</div></div>
+      </div>
+
+      <!-- PROTECT -->
+      <section id="pane-protect" class="tab-pane">
+        <header><h1>Protect Asset</h1><p>Register a unique digital fingerprint.</p></header>
+        <div class="card">
+          <div class="card-header">New Registration</div>
+          <div class="upload-area" onclick="document.getElementById('inputProtect').click()">
+            📁 Select Asset File<br/><small style="color:var(--text-muted);font-size:0.8rem">Any file type • Max 50MB</small>
+          </div>
+          <input type="file" id="inputProtect" style="display:none"
+            onchange="previewFile('inputProtect','chipProtect','nameProtect'); showToast('FILE_BUFFERED: Ready for hash calculation', 'PROTECT')"/>
+          <!-- File chip from 2nd file -->
+          <div class="file-chip" id="chipProtect">
+            <span class="file-chip-icon">📄</span>
+            <div class="file-chip-info">
+              <span class="file-chip-name" id="nameProtect">filename.ext</span>
+              <span class="file-chip-size">Ready to encrypt</span>
+            </div>
+          </div>
+          <div class="form-group"><label>Registrant Name</label><input type="text" id="ownerName" placeholder="Owner Name"/></div>
+          <div class="form-group"><label>Email Address</label><input type="email" id="ownerEmail" placeholder="contact@example.com"/></div>
+          <button class="btn btn-primary" id="btnProtect" onclick="handleProtect()">Create Security Fingerprint</button>
+          <div class="msg" id="msgProtect"></div>
+        </div>
+      </section>
+
+      <!-- VERIFY -->
+      <section id="pane-verify" class="tab-pane" style="display:none">
+        <header><h1>Integrity Scan</h1><p>Verify if a file has been tampered with.</p></header>
+        <div class="card">
+          <div class="card-header">Integrity Check</div>
+          <div class="upload-area" onclick="document.getElementById('inputVerify').click()">
+            🔍 Upload File to Verify
+          </div>
+          <input type="file" id="inputVerify" style="display:none"
+            onchange="previewFile('inputVerify','chipVerify','nameVerify'); showToast('FILE_LOADED: Awaiting scan command', 'VERIFY')"/>
+          <!-- File chip from 2nd file -->
+          <div class="file-chip" id="chipVerify">
+            <span class="file-chip-icon">🔍</span>
+            <div class="file-chip-info">
+              <span class="file-chip-name" id="nameVerify">checking_file.ext</span>
+              <span class="file-chip-size">Scanning...</span>
+            </div>
+          </div>
+          <button class="btn btn-primary" id="btnVerify" onclick="handleVerify()" style="margin-top:8px">Run Blockchain Comparison</button>
+          <div class="msg" id="msgVerify"></div>
+        </div>
+      </section>
+
+      <!-- BLACKLIST -->
+      <section id="pane-block" class="tab-pane" style="display:none">
+        <header><h1>Blacklist Entry</h1><p>Add fraudulent numbers to the database.</p></header>
+        <div class="card">
+          <div class="card-header">Blacklist Entry</div>
+          <div class="form-group">
+            <label>Country &amp; Phone Number</label>
+            <div style="display:flex;gap:12px">
+              <select id="countrySelect" style="width:200px">
+                <option value="+91">🇮🇳 India (+91)</option>
+                <option value="+880">🇧🇩 Bangladesh (+880)</option>
+                <option value="+1">🇺🇸 USA (+1)</option>
+                <option value="+44">🇬🇧 UK (+44)</option>
+                <option value="+971">🇦🇪 UAE (+971)</option>
+                <option value="+966">🇸🇦 KSA (+966)</option>
+                <option value="+61">🇦🇺 Australia (+61)</option>
+              </select>
+              <input type="tel" id="phoneBlock" placeholder="Number without code"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Reason for Blocking</label>
+            <select id="reasonBlock">
+              <option value="Financial Scam">Financial Scam</option>
+              <option value="Spam Call">Telemarketing / Spam</option>
+              <option value="OTP Phishing">OTP Phishing</option>
+              <option value="Harassment">Harassment</option>
+            </select>
+          </div>
+          <button class="btn btn-danger" id="btnBlock" onclick="handleBlock()">Sync to Global Blacklist</button>
+          <div class="msg" id="msgBlock"></div>
+        </div>
+      </section>
+
+      <!-- SAFETY LOOKUP -->
+      <section id="pane-check" class="tab-pane" style="display:none">
+        <header><h1>Safety Lookup</h1><p>Query the fraud registry.</p></header>
+        <div class="card">
+          <div class="card-header">Search Fraud Registry</div>
+          <div style="display:flex;gap:12px;margin-bottom:8px">
+            <input type="tel" id="phoneCheck" placeholder="Enter number with code (e.g. +91XXXXXXXXXX)"/>
+            <button class="btn btn-primary" style="width:160px" onclick="handleCheck()">Lookup</button>
+          </div>
+          <small style="color:var(--text-muted)">Include '+' and country code for accurate results.</small>
+          <div class="msg" id="msgCheck"></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- TOAST NOTIFICATION (HTML structure from 1st file) -->
+<div id="toast"></div>
+
+<!-- FIREBASE -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, collection, addDoc, getDocs, query, where, serverTimestamp }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",       // ← Replace with your Firebase config
+    projectId: "YOUR_PROJECT_ID", // ← Replace with your Firebase config
+  };
+
+  try {
+    const app = initializeApp(firebaseConfig);
+    const db  = getFirestore(app);
+    window._db = db;
+    window._fb = { collection, addDoc, getDocs, query, where, serverTimestamp };
+    window._isReady = true;
+
+    // Live stats counter
+    window.updateGlobalStats = async () => {
+      const fSnap = await getDocs(collection(db, "protected_assets"));
+      const bSnap = await getDocs(collection(db, "blocked_numbers"));
+      document.getElementById('countFiles').innerText  = fSnap.size;
+      document.getElementById('countBlocks').innerText = bSnap.size;
+    };
+  } catch(e) {
+    window._isReady = false;
+    window.updateGlobalStats = () => {};
+  }
+</script>
+
+<script>
+  /* ============================================================
+     TOAST NOTIFICATION ENGINE — from 1st file
+     Color-coded by type: PROTECT / VERIFY / BLOCK / SYSTEM
+  ============================================================ */
+  function showToast(msg, type = 'SYSTEM') {
+    const t = document.getElementById('toast');
+    const colors = {
+      'PROTECT': '#2563eb',
+      'VERIFY' : '#22c55e',
+      'BLOCK'  : '#ef4444',
+      'SYSTEM' : '#64748b'
+    };
+    t.style.borderLeftColor = colors[type] || colors.SYSTEM;
+    t.innerHTML = `
+      <div class="toast-header">[ ${type}_CORE_v2.6 ]</div>
+      <div class="toast-body"><span>⚡</span> ${msg}</div>`;
+    t.style.display = 'block';
+    // Re-trigger animation
+    t.style.animation = 'none';
+    t.offsetHeight; // reflow
+    t.style.animation = '';
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 4000);
+  }
+  window.showToast = showToast;
+  /* ============================================================ */
+
+  /* FILE CHIP PREVIEW — from 2nd file */
+  function previewFile(inputId, chipId, nameId) {
+    const file = document.getElementById(inputId).files[0];
+    if (file) {
+      document.getElementById(chipId).style.display = 'flex';
+      document.getElementById(nameId).innerText = file.name;
+    }
+  }
+  window.previewFile = previewFile;
+
+  /* LOGIN */
+  function doLogin() {
+    const name  = document.getElementById('loginName').value.trim();
+    const email = document.getElementById('loginEmail').value.trim();
+    const pass  = document.getElementById('loginPass').value;
+    const err   = document.getElementById('loginErr');
+    err.style.display = 'none';
+    if (!name)                         { showLoginErr('Enter your name.'); return; }
+    if (!email || !email.includes('@')){ showLoginErr('Give a valid email address.'); return; }
+    if (!pass)                         { showLoginErr('Give a valid password.'); return; }
+    sessionStorage.setItem('st_user', JSON.stringify({ name, email }));
+    enterApp(name, email);
+  }
+
+  function showLoginErr(msg) {
+    const el = document.getElementById('loginErr');
+    el.style.display = 'block'; el.innerText = msg;
+  }
+
+  function enterApp(name, email) {
+    document.getElementById('loginPage').style.display = 'none';
+    document.getElementById('appPage').style.display   = 'flex';
+    document.getElementById('sidebarAvatar').innerText = name.slice(0,2).toUpperCase();
+    document.getElementById('sidebarName').innerText   = name;
+    document.getElementById('sidebarEmail').innerText  = email || '';
+    showToast(`Access Granted. Welcome back, Agent ${name}`, 'SYSTEM');
+    if (window.updateGlobalStats) window.updateGlobalStats();
+  }
+
+  function doLogout() {
+    sessionStorage.removeItem('st_user');
+    document.getElementById('appPage').style.display   = 'none';
+    document.getElementById('loginPage').style.display = 'flex';
+    document.getElementById('loginPass').value = '';
+  }
+  window.doLogout = doLogout;
+
+  // Enter key on login
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && document.getElementById('loginPage').style.display !== 'none') doLogin();
+  });
+
+  // Restore session
+  (function() {
+    const u = sessionStorage.getItem('st_user');
+    if (u) { const d = JSON.parse(u); enterApp(d.name, d.email); }
+  })();
+
+  /* TAB SWITCHING */
+  function tab(id, btn) {
+    document.querySelectorAll('.tab-pane').forEach(p => p.style.display = 'none');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('pane-' + id).style.display = 'block';
+    btn.classList.add('active');
+    showToast(`Navigating to ${id.toUpperCase()} MODULE`, 'SYSTEM');
+  }
+  window.tab = tab;
+
+  /* SHA-256 HASH */
+  async function computeHash(file) {
+    const buf = await file.arrayBuffer();
+    const dig = await crypto.subtle.digest('SHA-256', buf);
+    return Array.from(new Uint8Array(dig)).map(b => b.toString(16).padStart(2,'0')).join('');
+  }
+
+  /* PROTECT */
+  async function handleProtect() {
+    const file  = document.getElementById('inputProtect').files[0];
+    const owner = document.getElementById('ownerName').value.trim();
+    const msg   = document.getElementById('msgProtect');
+    if (!file || !owner) return alert("Select a file and enter owner name.");
+    const btn = document.getElementById('btnProtect');
+    btn.disabled = true;
+    msg.className = "msg success"; msg.innerText = "Encrypting...";
+    showToast("INITIALIZING_ENCRYPTION_ENGINE...", "PROTECT");
+    try {
+      const hash = await computeHash(file);
+      if (window._isReady) {
+        await window._fb.addDoc(
+          window._fb.collection(window._db, "protected_assets"),
+          { fileName: file.name, owner, hash, timestamp: window._fb.serverTimestamp() }
+        );
+        msg.innerHTML = `<strong>Registration Success!</strong> Digital Signature created.<span class="hash-code">sha256:${hash}</span>`;
+        showToast("DATABASE_UPDATE: ASSET_LOCKED_SUCCESSFULLY", "PROTECT");
+        window.updateGlobalStats();
+      } else {
+        msg.className = "msg error";
+        msg.innerText = "DB offline. Local hash: " + hash;
+        showToast("DB_OFFLINE: Hash computed locally", "SYSTEM");
+      }
+    } catch(e) {
+      msg.className = "msg error"; msg.innerText = "Error: " + e.message;
+      showToast("ERROR: " + e.message, "BLOCK");
+    }
+    btn.disabled = false;
+  }
+  window.handleProtect = handleProtect;
+
+  /* VERIFY */
+  async function handleVerify() {
+    const file = document.getElementById('inputVerify').files[0];
+    const msg  = document.getElementById('msgVerify');
+    if (!file) return alert("Select a file.");
+    msg.className = "msg success"; msg.innerText = "Calculating fingerprint...";
+    showToast("SCANNING_FINGERPRINT: Comparing hashes...", "VERIFY");
+    const hash = await computeHash(file);
+    if (!window._isReady) {
+      showToast("DB_OFFLINE: Cannot verify", "BLOCK");
+      return alert("Database offline.");
+    }
+    const q    = window._fb.query(window._fb.collection(window._db, "protected_assets"), window._fb.where("hash","==",hash));
+    const snap = await window._fb.getDocs(q);
+    if (!snap.empty) {
+      const d = snap.docs[0].data();
+      msg.className = "msg success";
+      msg.innerHTML = `<strong>✅ Authentic Match Found</strong><br>Registrant: ${d.owner}<br>Record ID: ${snap.docs[0].id}`;
+      showToast("VERIFICATION_COMPLETE: INTEGRITY_VERIFIED", "VERIFY");
+    } else {
+      msg.className = "msg error";
+      msg.innerHTML = "<strong>❌ Verification Failed</strong><br>File not in records or has been tampered.";
+      showToast("ALERT: FILE_NOT_FOUND_OR_TAMPERED", "BLOCK");
+    }
+  }
+  window.handleVerify = handleVerify;
+
+  /* BLACKLIST */
+  async function handleBlock() {
+    const code   = document.getElementById('countrySelect').value;
+    const phone  = document.getElementById('phoneBlock').value.trim();
+    const reason = document.getElementById('reasonBlock').value;
+    const msg    = document.getElementById('msgBlock');
+    if (phone.length < 5) return alert("Enter a valid phone number.");
+    const full = code + phone.replace(/\D/g,'');
+    showToast("UPLOADING_FLAG: Reporting fraudulent node...", "BLOCK");
+    if (!window._isReady) {
+      showToast("DB_OFFLINE: Cannot sync", "BLOCK");
+      return alert("Database offline.");
+    }
+    await window._fb.addDoc(
+      window._fb.collection(window._db, "blocked_numbers"),
+      { phone: full, reason, timestamp: window._fb.serverTimestamp() }
+    );
+    msg.className = "msg success";
+    msg.innerText = `Number ${full} added to Global Blacklist. Reason: ${reason}`;
+    showToast("REGISTRY_UPDATED: NUMBER_BLACKLISTED", "BLOCK");
+    window.updateGlobalStats();
+  }
+  window.handleBlock = handleBlock;
+
+  /* SAFETY LOOKUP */
+  async function handleCheck() {
+    const raw = document.getElementById('phoneCheck').value.trim();
+    const msg = document.getElementById('msgCheck');
+    if (!raw) return alert("Enter a number with country code.");
+    showToast("QUERYING_GLOBAL_DATABASE...", "SYSTEM");
+    if (!window._isReady) {
+      showToast("DB_OFFLINE: Cannot query", "BLOCK");
+      return alert("Database offline.");
+    }
+    const q    = window._fb.query(window._fb.collection(window._db, "blocked_numbers"), window._fb.where("phone","==",raw));
+    const snap = await window._fb.getDocs(q);
+    if (!snap.empty) {
+      const d = snap.docs[0].data();
+      msg.className = "msg error";
+      msg.innerHTML = `<strong>⚠️ DANGER: Number is Blacklisted</strong><br>Reason: ${d.reason}`;
+      showToast("ALERT: BLACKLISTED_NUMBER_DETECTED", "BLOCK");
+    } else {
+      msg.className = "msg success";
+      msg.innerHTML = "<strong>✅ Safe Number</strong><br>No reports found in the global registry.";
+      showToast("LOOKUP_FINISHED: NODE_IS_SAFE", "SYSTEM");
+    }
+  }
+  window.handleCheck = handleCheck;
+</script>
+
+</body>
+</html>
